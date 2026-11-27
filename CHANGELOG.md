@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.1] - 2026-11-27
+
+### Fixed
+
+-   The package now ships `CHANGELOG.md`, like the other plugins, so the
+    release notes are readable from `node_modules` and on npm.
+-   `LICENSE` names the real copyright year instead of a template
+    placeholder.
+
+### Removed
+
+-   The `test:clean` script: it ran `test/teardown.js`, which does not exist.
+    The tests clean up after themselves.
+
 ## [2.5.0] - 2026-10-13
 
 ### Added
