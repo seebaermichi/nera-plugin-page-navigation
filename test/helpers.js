@@ -29,3 +29,16 @@ export function renderEntry(locals) {
 export function renderMixin(call, locals) {
     return pug.render(`include helper/mixins\n${call}`, { filename: path.join(VIEWS, 'inline.pug'), ...locals })
 }
+
+/**
+ * One entry of `pagesData` as core hands it to the hook, in the directory
+ * its href names.
+ *
+ * @param {string} title
+ * @param {string} href
+ * @param {object} [meta] more frontmatter, such as `position` or `page_navigation`
+ * @returns {{ content: string, meta: object }}
+ */
+export function doc(title, href, meta = {}) {
+    return { content: `<h1>${title}</h1>`, meta: { title, href, dirname: path.posix.dirname(href), ...meta } }
+}

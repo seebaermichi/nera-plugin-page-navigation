@@ -1,1 +1,10 @@
-active_page_nav_class: "page-nav__link--active"
+# Default configuration for @nera-static/plugin-page-navigation.
+#
+# This file is documentation and a starting point. The plugin reads
+# config/page-navigation.yaml from YOUR project root, not from this package:
+# copy this file there and edit it. The key is optional; the value below is
+# the default.
+
+# CSS class the shipped mixins put on the link to the current page, next to
+# `page-nav__link`.
+active_page_nav_class: page-nav__link--active
