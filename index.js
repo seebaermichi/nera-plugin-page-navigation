@@ -1,4 +1,4 @@
-import path from 'path'
+import path from 'node:path'
 import { getConfig } from '@nera-static/plugin-utils'
 
 // Matches the `active_page_nav_class` in the shipped config/page-navigation.yaml.
@@ -84,7 +84,8 @@ function isUsableEntry(item, href) {
 
     if (!usable) {
         console.warn(
-            `⚠️  plugin-page-navigation: skipping an invalid page_navigation entry on ${href} — each entry must be a mapping with href and name.`
+            `⚠️  plugin-page-navigation: skipping an invalid page_navigation entry on ${href} — ` +
+                'each entry must be a mapping with href and name.',
         )
     }
 
@@ -105,7 +106,7 @@ export function getMetaData(data) {
     // Read config here rather than at module load, so edits are picked up
     // without a restart and tests can point at a temporary cwd.
     const config = getConfig(
-        path.resolve(process.cwd(), 'config/page-navigation.yaml')
+        path.resolve(process.cwd(), 'config/page-navigation.yaml'),
     )
     const activeClass = config.active_page_nav_class || DEFAULT_ACTIVE_CLASS
 

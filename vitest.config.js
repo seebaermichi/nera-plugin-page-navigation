@@ -1,5 +1,3 @@
-import { defineConfig } from 'vitest/config'
+import { neraConfig } from '@nera-static/test-utils/vitest'
 
-export default defineConfig({
-    test: {},
-})
+export default neraConfig()

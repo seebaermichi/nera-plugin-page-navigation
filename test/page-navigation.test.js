@@ -1,9 +1,9 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import pug from 'pug'
 import { load } from 'cheerio'
-import { fileURLToPath } from 'url'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { getMetaData } from '../index.js'
 
@@ -58,7 +58,7 @@ describe('Page Navigation Plugin', () => {
         const pageBNav = result.find((p) => p.meta.href === '/docs/page-b.html')
             ?.meta.pageNav
         const pageCNav = result.find(
-            (p) => p.meta.href === '/guide/page-c.html'
+            (p) => p.meta.href === '/guide/page-c.html',
         )?.meta.pageNav
 
         expect(pageANav.elements).toHaveLength(2)
@@ -105,7 +105,7 @@ describe('Page Navigation Plugin', () => {
             const result = getMetaData({ pagesData })
 
             expect(result[0].meta.pageNav.activeClass).toBe(
-                'page-nav__link--active'
+                'page-nav__link--active',
             )
         })
 
@@ -131,7 +131,7 @@ describe('Page Navigation Plugin', () => {
 
         const names = (pages) =>
             getMetaData({ pagesData: pages })[0].meta.pageNav.elements.map(
-                (e) => e.name
+                (e) => e.name,
             )
 
         it('places explicitly positioned pages before unpositioned ones', () => {
@@ -248,7 +248,7 @@ describe('Page Navigation Plugin', () => {
             expect(() =>
                 pug.compileFile(path.join(VIEWS, 'page-navigation.pug'))({
                     meta,
-                })
+                }),
             ).not.toThrow()
 
             warn.mockRestore()
@@ -326,7 +326,7 @@ describe('Page Navigation Plugin', () => {
 
             expect(links.eq(1).attr('href')).toBe('/about.html')
             expect(links.eq(1).attr('class')).toBe(
-                'page-nav__link page-nav__link--active'
+                'page-nav__link page-nav__link--active',
             )
             expect(links.eq(1).text()).toBe('About')
 
@@ -339,7 +339,7 @@ describe('Page Navigation Plugin', () => {
         // symlink — which is the whole point of the fix.
         it('compiles without a basedir option', () => {
             expect(() =>
-                pug.compileFile(path.join(VIEWS, 'page-navigation.pug'))
+                pug.compileFile(path.join(VIEWS, 'page-navigation.pug')),
             ).not.toThrow()
         })
 
@@ -349,7 +349,7 @@ describe('Page Navigation Plugin', () => {
 
         it('renders nothing when there are no elements', () => {
             expect(
-                render({ pageNav: { activeClass: 'x', elements: [] } })
+                render({ pageNav: { activeClass: 'x', elements: [] } }),
             ).toBe('')
         })
     })
