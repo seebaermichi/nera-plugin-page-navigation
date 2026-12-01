@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-01
+
+For a site whose `config/page-navigation.yaml` holds a class name or does not exist, no action is needed on upgrade: the markup the template and the three mixins render is the same as in 2.5.1, and templates published before keep working unchanged. Three cases need a look, each described below:
+
+-   a build whose config folder is not `config/` (under Added),
+-   a directory whose file names hold capitals, underscores or non-ASCII letters, with pages that have no `position` or share one (under Changed),
+-   an `active_page_nav_class` that is no text, or only spaces (under Added).
+
+### Added
+
+-   `config/page-navigation.yaml` is read from the config folder as Nera passes it to the plugin (`app.folders.config`), `config/` by default. The plugin used to read `config/` only. In a build whose config folder is another one, a `page-navigation.yaml` left in `config/` is no longer found: the default class applies, without a warning, as for a site that has no such file. Move the file into the config folder the build uses.
+-   Config checks: an unknown key (`active_class:`, also a name every JavaScript object inherits such as `constructor:`), an `active_page_nav_class` that is no text (`5`, `true`, a list) or an empty or blank string, and a file whose top level is no mapping each print a warning naming `config/page-navigation.yaml`, and the default `page-nav__link--active` applies. Before, a number or a list was written into the class attribute as it stood, a string of spaces left the current page without a class, and the rest was silent. To leave the key unset without a warning, remove it or leave its value empty (`active_page_nav_class:`).
+
+### Changed
+
+-   Pages without a `position`, and pages that share one, are ordered by the character codes of their `href`, the same on every machine, no longer by the locale-aware comparison of the machine that builds. For file names of lowercase ASCII letters, digits, hyphens and dots the order is the same as before. It differs where names hold capitals (`Intro.html` now sorts before `api.html`), underscores (`a-b.html` now before `a_b.html`) or non-ASCII letters (`über.html` now after `z.html`). If the new order is not the one you want, give the pages a `position`.
+-   Warnings go through the shared Nera logger. The prefix has one space after the warning sign instead of two; the text is unchanged:
+
+    ```text
+    before  ⚠️  plugin-page-navigation: skipping an invalid page_navigation entry on /n.html — each entry must be a mapping with href and name.
+    after   ⚠️ plugin-page-navigation: skipping an invalid page_navigation entry on /n.html — each entry must be a mapping with href and name.
+    ```
+
+    A script that matches the old prefix in the build log needs the new one.
+-   The class name is trimmed: `active_page_nav_class: " is-current "` gives `is-current`.
+-   Requires Node.js 22.12.0 or later (`engines` was `>=20.0.0`). This documents the real floor: `@nera-static/core`, which the plugin runs in, requires it since 4.17.0. `@nera-static/plugin-utils` is `^1.10.0` (was `^1.2.0`).
+-   The three views are indented with 4 spaces like every other Nera template (were 2), and `helper/setup.pug` ends with a line break. What they render is byte for byte the same, so a site that published the templates before has nothing to pick up.
+-   The package entry exports only the hook `getMetaData`; the logic lives in `src/`. Called without pages, or with `pagesData` that is no list, the hook returns an empty list (it handed back what it was given); Nera always passes the list.
+-   The shipped `config/page-navigation.yaml` explains its key in comments. Its value is the same.
+-   `npx nera-page-navigation` publishes every file under `views/`: the same three files as before, logged in another order.
+-   README follows the outline every Nera plugin README uses: installation with `nera add page-navigation`, a key table under Configuration, a Warnings section, no Author and Links sections.
+-   `package.json`: the generic keywords `plugin` and `static-site` are gone; the description is reworded.
+-   This file: the entries of 2.0.0 to 2.4.1 use the Keep a Changelog groups only (their wording is kept), and 2.0.0 and 2.1.0 carry the date npm published them on.
+-   Internal: the tests use `@nera-static/test-utils` and build a site through `@nera-static/core`, the publish command is tested in a temporary Nera project with `--force` instead of a folder inside the repo, and `npm run lint` runs `nera-stan`. `npm test` now runs the suite once; `npm run test:watch` watches.
+
+### Fixed
+
+-   A `page_navigation` entry that is a date (`- 2026-10-01`) is skipped with the warning, like every other entry that is no mapping. It rendered an empty link.
+-   A page without an `href` gets an empty `meta.pageNav.elements` instead of ending the build with a `TypeError`. Nera gives every page it reads an `href`; a page object built by another plugin may lack one.
+-   A key another plugin put next to `content` and `meta` on a page object is kept. The hook returned `content` and `meta` only.
+
 ## [2.5.1] - 2026-11-27
 
 ### Fixed
@@ -52,7 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.4.1] - 2026-07-22
 
-### Documentation
+### Changed
 
 -   **recommend running this plugin last.** Pages created by another plugin —
     `@nera-static/plugin-tags`' tag overview pages, for instance — do not exist
@@ -94,7 +135,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     silently. Automatic sibling navigation still requires two pages — a page
     linking only to itself is noise
 
-### Documentation
+### Changed
 
 -   the `meta.pageNav` example showed `activeClass: 'active'`; the real default
     is `page-nav__link--active`, as the Configuration section already said
@@ -132,7 +173,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 -   raised minimum Node from 18 to 20; Node 18 reached end-of-life on
     2025-04-30 and the dev toolchain requires Node 20+
-
 
 ## [2.2.0] - 2026-07-20
 
@@ -175,9 +215,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   configuration is read inside `getMetaData` rather than at module load, so
     edits take effect without a restart
 -   `@nera-static/plugin-utils` range raised to `^1.2.0`, where `force` lands
-
-### Documentation
-
 -   the include example uses the layout-relative form; the documented
     `views/vendor/…` resolved to `views/layouts/views/vendor/…` and could
     never work
@@ -185,7 +222,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `page-nav__link--active`, instead of `active`, which nothing used
 -   fixed an invalid `npx` invocation; the command is `npx nera-page-navigation`
 
-## [2.1.0] - 2024-12-27
+## [2.1.0] - 2025-07-19
 
 ### Added
 
@@ -208,9 +245,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     -   `.page-nav__link--active` (active navigation link)
     -   `.page-nav--list` (list-style navigation modifier)
     -   `.page-nav--pipe-separated` (pipe-separated navigation modifier)
-
-### Technical Details
-
 -   Maintains stable API with `getMetaData()` function
 -   Full compatibility with Nera v4.1.0 plugin system
 -   Zero breaking changes from previous version
@@ -218,7 +252,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   Template publishing to `views/vendor/plugin-page-navigation/`
 -   Sibling page navigation within directory structures
 
-## [2.0.0] - 2024-07-19
+## [2.0.0] - 2025-07-19
 
 ### Added
 
@@ -229,17 +263,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   Automatic active page highlighting
 -   Template publishing system
 -   Comprehensive test coverage
-
-### Features
-
 -   Simple navigation, pipe-separated, and list-style formats
 -   Directory-based sibling page detection
 -   Configurable active page CSS classes
 -   Template inheritance and mixins
 -   Integration with @nera-static/plugin-utils
-
-### Dependencies
-
 -   Node.js >=18 support
 -   ES modules architecture
 -   Modern development tooling (Vitest, ESLint, Husky)
